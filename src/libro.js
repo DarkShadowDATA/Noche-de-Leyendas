@@ -1,5 +1,6 @@
 // Fase 4: Bestiario (fichas de las leyendas que ya encontraste) y Medallas de México. Se abre desde «Jugar».
 import { save, persist } from './save.js';
+import { comunidadHTML, unirse } from './comunidad.js';
 import { BESTIARIO, BESTIA_DE, MEDALLAS, MEDALLA_FLORES, HUNTERS, MAPS, OBJECTIVES, objOf } from './data.js';
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +62,12 @@ function build() {
   } else {
     const ML = medallasLista();
     top.innerHTML = `Tienes <b>${ML.filter(m => (save.medallas || {})[m.id]).length}/${ML.length}</b> medallas. Cada una da <b>${MEDALLA_FLORES} 🌼</b> la primera vez (La Grieta, 500).`;
+    // «Únete a la comunidad»: arriba de las medallas, un botón por red
+    const cw = document.createElement('div'); cw.innerHTML = comunidadHTML(); while (cw.firstChild) L.appendChild(cw.firstChild);
+    L.querySelectorAll('[data-red]').forEach(a => a.onclick = (e) => {
+      e.preventDefault(); const f = unirse(a.dataset.red);
+      document.dispatchEvent(new CustomEvent('ndl:comunidad', { detail: { red: a.dataset.red, flores: f } })); build();
+    });
     let g = '';
     for (const m of ML) {
       if (m.grupo !== g) { g = m.grupo; const h = document.createElement('div'); h.className = 'lb-g'; h.textContent = g; L.appendChild(h); }

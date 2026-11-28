@@ -48,11 +48,11 @@ function sid() {
 const device = () => (/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && innerWidth < 1024)) ? 'mobile' : 'desktop';
 
 /** Manda un evento. Nunca lanza error ni frena el juego. */
-export function dsTrack(ev, game, url = EV_URL) {
+export function dsTrack(ev, game, url = EV_URL, path) {
   if (LOCAL) return;
   try {
     const via = VIA && !viaUsed[ev] ? (viaUsed[ev] = true, VIA) : undefined;
-    const body = JSON.stringify({ ev, game, src: dsSrc, via, dev: device(), path: location.pathname.slice(0, 80), vid: vid(), sid: sid(), c: dsCamp, test: TEST || undefined });
+    const body = JSON.stringify({ ev, game, src: dsSrc, via, dev: device(), path: (path || location.pathname).slice(0, 80), vid: vid(), sid: sid(), c: dsCamp, test: TEST || undefined });
     if (!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))))
       fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors', headers: { 'content-type': 'text/plain' } }).catch(() => {});
   } catch (e) { /* sin red: no pasa nada */ }

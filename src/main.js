@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import '@fontsource/lilita-one/400.css';
 import { dsTrack } from './dsev.js';
+import { cargarComunidad, comunidadPendiente, comTx, COM_FLORES } from './comunidad.js';
 import { abrirMasJuegos, masJuegosVisible, masJuegosTexto, marcarFinPartida } from './masjuegos.js';
 import '@fontsource/cinzel/700.css';
 import '@fontsource/cinzel/900.css';
@@ -2341,9 +2342,13 @@ function buildMenu() {
   $('eqCard').onclick = () => showTab(eq ? 'arsenal' : 'pinata');
   $('abIn').innerHTML = `<span class="ico" style="--rc:#3ff0d8">${wIco(h.weapon)}</span><span class="tx">${WEAPONS[h.weapon].name} · ${h.hp} ❤️<b style="color:#9ff7ea">${h.ability}</b>Habilidad</span>`;
   $('libroBtn').innerHTML = `<span>📖 Bestiario ${bestiasVistas()}/${bestiasLista().length} · 🏅 Medallas ${medallasN()}/${MEDALLAS.length}</span>`;
-  $('libroBtn').onclick = () => { Sfx.init(); Sfx.play('pick'); abrirLibro(); };
+  $('libroBtn').onclick = () => { Sfx.init(); Sfx.play('pick'); abrirLibro(comunidadPendiente() && !save.comVisto ? 'medallas' : undefined); };
   $('masBtn').firstChild.textContent = masJuegosTexto; $('masBtn').classList.toggle('hidden', !masJuegosVisible(save.partidas));
   $('masBtn').onclick = () => { Sfx.init(); Sfx.play('pick'); abrirMasJuegos(); };
+  // Aviso discreto de «Únete a la comunidad» (solo en el menú; se cierra con ✕ o al cobrar todas las redes)
+  const comAviso = comunidadPendiente() && !save.comVisto, cc = $('comCard'); cc.children[0].innerHTML = comTx.card(COM_FLORES); cc.classList.toggle('hidden', !comAviso);
+  if (comAviso) $('libroBtn').insertAdjacentHTML('beforeend', '<em class="ldot"></em>'); // puntito: hay redes sin cobrar
+  cc.onclick = (e) => { if (e.target.closest('[data-x]')) { save.comVisto = true; persist(); cc.classList.add('hidden'); return; } Sfx.init(); Sfx.play('pick'); abrirLibro('medallas'); };
   const oi = $('inicioCard'); oi.classList.toggle('hidden', !ofrecerInicio());
   oi.onclick = (e) => { if (e.target.closest('[data-x]')) { save.inicioVisto = true; persist(); oi.classList.add('hidden'); return; } $('profBtn').click(); };
   hubTop();
@@ -2684,6 +2689,9 @@ async function boot() {
   { const mv = medallasViejas(); if (mv.length) setTimeout(() => toast(`🏅 ${mv.length} medalla${mv.length > 1 ? 's' : ''} por tus victorias anteriores: +${mv.length * MEDALLA_FLORES} 🌼`), 1200); }
   setupMercado(IMG, (k) => { Sfx.init(); Sfx.play(k); }, () => { const m = aplicarCompras(); if (m) toast(m); if (tab === 'arsenal') buildArs(); hubTop(); });
   onNube(() => { const m = aplicarCompras(); if (m) toast(m); if (!$('hub').classList.contains('hidden')) showTab(tab); });
+  // «Únete a la comunidad»: links del estudio (Discord, y Telegram/WhatsApp cuando existan)
+  cargarComunidad().then(() => { if (!$('menu').classList.contains('hidden')) buildMenu(); });
+  document.addEventListener('ndl:comunidad', (e) => { if (e.detail.flores) { toast(comTx.got(e.detail.red === 'whatsapp' ? 'WhatsApp' : e.detail.red === 'telegram' ? 'Telegram' : 'Discord', e.detail.flores)); hubTop(); } buildMenu(); });
   startNube().then(() => revisarReto((p) => { toast(`🏅 Reto semanal: quedaste #${p.rank} la semana pasada · +${p.flores} 🌼`); hubTop(); }));
   $('quitBtn').onclick = toMenu;
   $('resumeBtn').onclick = () => game.scene.getScene('play').hud.resume();

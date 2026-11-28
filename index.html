@@ -522,6 +522,12 @@
   .shop-bal, .shop-note { font-size:12px; color:#cdbde6; text-align:center; margin:8px 4px 2px; } .shop-bal a { color:#ffcf5a; } .shop-msg { font-size:13px; color:#ffcf5a; text-align:center; margin:6px; }
   .fl-bend { font-family:system-ui,sans-serif; font-size:12px; color:#cdbde6; margin-top:6px; opacity:.9; } .fl-bend small { opacity:.7; }
   #inicioCard { position:relative; display:flex; align-items:center; gap:8px; margin:6px auto 0; max-width:330px; padding:7px 30px 7px 10px; border-radius:10px; background:rgba(40,24,64,.85); box-shadow:inset 0 0 0 1px #8a6a2a; font-family:system-ui,sans-serif; font-size:12px; color:#e8dcc0; cursor:pointer; text-align:left; }
+  #comCard { position:relative; display:flex; align-items:center; gap:8px; margin:6px auto 0; max-width:330px; padding:6px 30px 6px 10px; border-radius:10px; background:rgba(28,30,64,.8); box-shadow:inset 0 0 0 1px #4a5aa0; font-family:system-ui,sans-serif; font-size:12px; color:#dfe4ff; cursor:pointer; text-align:left; }
+  #libroBtn .ldot { position:absolute; top:4px; right:10px; width:10px; height:10px; border-radius:50%; background:#ff4d5e; box-shadow:0 0 0 2px #140a22, 0 0 8px #ff4d5e; }
+  #comCard b { color:#9fd0ff; } #comCard [data-x] { position:absolute; right:4px; top:1px; padding:4px 7px; opacity:.6; font-size:14px; }
+  .com-box { display:flex; flex-direction:column; gap:6px; margin-bottom:6px; } .com-sub { font-size:12px; color:#cdbde6; text-align:center; } .com-sub b { color:#ffcf5a; }
+  .com-btn { display:flex; justify-content:space-between; align-items:center; gap:8px; text-decoration:none; color:#fff1cf; background:linear-gradient(#3a2a6a,#261848); box-shadow:inset 0 0 0 1px #7a68c0; border-radius:10px; padding:9px 12px; font-size:14px; font-weight:600; }
+  .com-btn b { color:#ffcf5a; font-size:13px; } .com-btn.ok { opacity:.65; } .com-btn.ok b { color:#9ff7a8; }
   #inicioCard b { color:#ffcf5a; } #inicioCard [data-x] { position:absolute; right:4px; top:2px; padding:4px 7px; opacity:.6; font-size:14px; }
   #profStats b { display:block; font-family:'Lilita One',system-ui; font-size:20px; color:var(--oro); }
   @media (orientation:landscape) and (min-width:700px) {
@@ -674,6 +680,7 @@
   <button class="obtn" id="pozoBtn"><span>🏅 Reto semanal</span></button>
   <button class="obtn" id="cazBtn"><span>🏆 Cazador de la semana</span></button>
   <button class="obtn" id="libroBtn"></button>
+  <div id="comCard" class="hidden">🤝 <span></span><span data-x>✕</span></div>
   <button class="obtn mjbtn hidden" id="masBtn"><span></span></button>
   <div id="inicioCard" class="hidden">🎁 <span><b>Paquete de inicio</b> · la Luchadora, 5 boletos y 500 🌼 por 10 <span class="shtx">Shadow</span></span><span data-x>✕</span></div>
   <div id="resumeBox" class="hidden">

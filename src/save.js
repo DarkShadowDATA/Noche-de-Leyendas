@@ -47,6 +47,7 @@ export function mergeSaves(a, b) {
   out.aspectos = [...new Set([...(out.aspectos || []), ...(o.aspectos || [])])]; out.aspecto = { ...(o.aspecto || {}), ...(out.aspecto || {}) };
   if ((o.retoCobrado || '') > (out.retoCobrado || '')) out.retoCobrado = o.retoCobrado; // premio del Reto semanal ya cobrado
   out.cadejoVisto = !!(out.cadejoVisto || o.cadejoVisto);
+  out.comunidad = { ...(o.comunidad || {}), ...(out.comunidad || {}) }; // «Únete a la comunidad»: redes ya cobradas (una vez cada una)
   out.bendHasta = Math.max(out.bendHasta || 0, o.bendHasta || 0); out.inicioVisto = !!(out.inicioVisto || o.inicioVisto);
   if (out.equipo && !out.armas[out.equipo]) out.equipo = '';
   return out;
