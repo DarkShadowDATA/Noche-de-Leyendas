@@ -17,7 +17,9 @@ function fromReferrer() {
   return '';
 }
 /** De dónde llegó: ?src= / ?utm_source= / ?ref= o, si no trae nada, la página anterior. */
-export const dsSrc = NET[(Q.get('src') || Q.get('utm_source') || Q.get('ref') || '').toLowerCase()] || fromReferrer() || 'directo';
+// Cualquier ?src= válido se guarda tal cual (yt-perfil → yt_perfil, porque el servidor solo acepta a-z, 0-9 y _).
+const RAW = (Q.get('src') || Q.get('utm_source') || Q.get('ref') || '').toLowerCase().replace(/-/g, '_');
+export const dsSrc = NET[RAW] || (/^[a-z0-9_]{1,12}$/.test(RAW) ? RAW : '') || fromReferrer() || 'directo';
 /** Si el juego se abrió desde la página del estudio (sus botones agregan ?via=estudio). */
 /** Campaña o video que trajo la visita (?campana=cruce, ?c=mb-07): va a la columna campana. */
 export const dsCamp = (() => { const c = (Q.get('campana') || Q.get('c') || '').toLowerCase(); return /^[a-z0-9-]{1,16}$/.test(c) ? c : undefined; })();

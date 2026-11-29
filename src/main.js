@@ -253,12 +253,19 @@ class Play extends Phaser.Scene {
     let n = 0;
     // Solo lo que usa la partida: los retratos, íconos, fondos del menú y tarjetas de mapa son del menú (HTML),
     // y de los cazadores solo hace falta el que se juega (los demás se bajan si se eligen después).
-    for (const k of runImages(this.hunterId)) if (!this.textures.exists(k)) { this.load.image(k, IMG[k]); n++; }
+    // Entrada rápida (29 nov): en El Pueblo (la primera noche y la entrada directa desde redes) primero se baja
+    // solo lo de los primeros minutos (~3 MB); jefes, Japón, La Grieta y otros mapas se bajan ya jugando (create).
+    const fast = this.mapId === 'pueblo' && this.modo !== 'caceria' && !this.resume;
+    this.later = [];
+    for (const k of runImages(this.hunterId)) if (!this.textures.exists(k)) {
+      if (fast && !inicioPueblo(k, this.skin, this.hunterId)) { this.later.push(k); continue; }
+      this.load.image(k, IMG[k]); n++;
+    }
     // Íconos de armas y objetos (barra de arriba y cartas de nivel): se bajan aquí mismo para que no salgan rotos a media partida.
     for (const k of Object.keys(IMG)) if (k.startsWith('icono_') && !this.textures.exists(k)) { this.load.image(k, IMG[k]); n++; }
     if (!n) return;
     // pantalla de carga (solo se ve si las imágenes aún no estaban en el celular)
-    loadShow(this.hunterId, this.region);
+    if (!DIRECTO) loadShow(this.hunterId, this.region); // entrada directa: se queda la vela del inicio, sin bajar el fondo del menú
     this.load.on('progress', loadProg);
     this.load.once('complete', loadHide);
   }
@@ -266,6 +273,12 @@ class Play extends Phaser.Scene {
   tex(...keys) { for (const k of keys) if (k && this.textures.exists(k)) return k; return null; }
 
   create() {
+    // Lo que no hacía falta al empezar (jefes, otros mapas, Japón…) se baja ya jugando, sin pantalla de carga.
+    if (this.later && this.later.length) this.time.delayedCall(400, () => {
+      this.load.off('progress', loadProg);
+      for (const k of this.later) if (!this.textures.exists(k)) this.load.image(k, IMG[k]);
+      this.load.start();
+    });
     makeTextures(this);
     const H = HUNTERS[this.hunterId];
     this.t = START_T; this.kills = 0; this.level = 1; this.xp = 0; this.xpNeed = this.needFor(1);
@@ -515,7 +528,10 @@ class Play extends Phaser.Scene {
     const t = this.t;
     if (this.modo === 'caceria') { // Cacería: un jefe tras otro, con una pausa corta entre ellos
       if (!this.won && !this.bossAlive && this.cazaI < 3) { this.cazaT -= dt; if (this.cazaT <= 0) { const k = this.bossList[this.cazaI++]; this.bossDone[k] = true; this.spawnBoss(k); } }
-    } else if (!this.won) { for (const k of this.bossList) if (t >= this.bossTime(k) && !this.bossDone[k]) { this.bossDone[k] = true; this.spawnBoss(k); } }
+    } else if (!this.won) { for (const k of this.bossList) if (t >= this.bossTime(k) && !this.bossDone[k]) {
+      // entrada rápida: si su imagen todavía se está bajando, el jefe espera hasta 25 s (nunca sale como cuadro vacío)
+      if (this.later && this.later.includes(k + '_camina') && !this.textures.exists(k + '_camina') && t < this.bossTime(k) + 25) continue;
+      this.bossDone[k] = true; this.spawnBoss(k); } }
     else if (!this.bossAlive && t >= this.nextBossT) { this.nextBossT = Infinity; this.spawnBoss(this.bossList[this.bossN % 3]); }
     this.updateHelpers(dt);
     this.updateObjective(dt);
@@ -2465,7 +2481,12 @@ const hubImgs = () => { try { return [...Object.keys(HUNTERS).map(k => IMG['retr
 /** Lo mínimo para que el menú se vea completo: logo, el fondo de esta orientación, el retrato del cazador y sus íconos. */
 const menuImgs = () => { try { return [IMG.logo, innerWidth > innerHeight ? IMG.menu_fondo_h : IMG.menu_fondo_v, portrait(selected), IMG['icono_' + HUNTERS[selected].weapon], save.equipo && IMG['icono_' + save.equipo]].filter(Boolean); } catch (e) { return [IMG.logo, IMG.menu_fondo_v]; } };
 let splashN = 0;
-const SPLASH_IMGS = menuImgs().map(src => listo(src).then(() => { splashN++; const t = document.querySelector('#splash .sp-pct'); if (t) t.textContent = `Encendiendo las velas… ${Math.round(100 * splashN / SPLASH_IMGS.length)} %`; })); // empiezan a bajar desde ya
+// ENTRADA DIRECTA (29 nov): se decide aquí arriba para no gastar internet en las imágenes del menú antes de la partida.
+const DIRECTO = (Q.has('src') || Q.has('utm_source')) && !Q.has('go') && !Q.has('menu') && !readRun() && (() => {
+  try { if (sessionStorage.getItem('ndl_directo')) return false; sessionStorage.setItem('ndl_directo', '1'); } catch (e) { /* sin sesión: entra igual */ }
+  return true;
+})();
+const SPLASH_IMGS = (DIRECTO ? [] : menuImgs()).map(src => listo(src).then(() => { splashN++; const t = document.querySelector('#splash .sp-pct'); if (t) t.textContent = `Encendiendo las velas… ${Math.round(100 * splashN / SPLASH_IMGS.length)} %`; })); // empiezan a bajar desde ya
 function openTitle() {
   Promise.race([Promise.all([...SPLASH_IMGS, document.fonts.load('700 20px Cinzel').catch(() => {}), document.fonts.ready]), new Promise(r => setTimeout(r, 8000))]).then(() => { openTitle2(); requestAnimationFrame(splashOff); });
 }
@@ -2484,6 +2505,17 @@ function openTitle2() {
   warmImages();
 }
 /** Imágenes que usa una partida: sin las del menú (retratos, íconos, fondos, tarjetas de mapa) ni las de otros cazadores. */
+/** Lo que necesita El Pueblo en sus primeros minutos (el resto se baja durante la partida). */
+const PUEBLO_PROPS = new Set(['prop_tumba1', 'prop_tumba2', 'prop_cruz', 'prop_velas', 'prop_ofrenda', 'prop_cempasuchil', 'prop_nopal', 'prop_maguey', 'prop_arbol', 'prop_farol', 'prop_carreta', 'prop_ollas', 'prop_craneo', 'prop_rocas']);
+const PUEBLO_ENEM = /^calaquita(_|$)/; // en El Pueblo, los primeros 50 s solo salen calaquitas; los demás llegan bajando ya jugando
+function inicioPueblo(k, skin, hunter) {
+  // el cazador con el aspecto que se usa (Machetero normal o Guerrero Jaguar, no los dos)
+  if (k === skin || k.startsWith(skin + '_')) return skin !== hunter || !/_jaguar/.test(k);
+  if (k === hunter || k.startsWith(hunter + '_')) return false;
+  if (k.startsWith('obj_')) return /^obj_(alma|alma_dorada|cofre|tamal|iman)$/.test(k); // lo que sale en el primer minuto
+  if (k === 'suelo_pueblo' || k === 'shadow' || PUEBLO_PROPS.has(k)) return true;
+  return PUEBLO_ENEM.test(k);
+}
 function runImages(hunter) {
   const otros = Object.keys(HUNTERS).filter(h => h !== hunter);
   return Object.keys(IMG).filter(k => !/^(retrato|icono|menu|mapa|logo)(_|$)/.test(k) && !otros.some(h => k === h || k.startsWith(h + '_')));
@@ -2704,7 +2736,15 @@ async function boot() {
   window.addEventListener('pagehide', leave);
   window.addEventListener('blur', () => { const s = game.scene.getScene('play'); if (s && s.sys.isActive() && !s.over) s.saveRun(); });
   if (Q.has('go') || Q.has('menu')) Promise.race([Promise.all(SPLASH_IMGS), new Promise(r => setTimeout(r, 3000))]).then(splashOff);
-  if (Q.has('go')) { if (HUNTERS[Q.get('go')]) { selected = Q.get('go'); if (!owned(selected) && (DEV || AUTO)) save.cazadores.push(selected); } startRun(); }
+  // ENTRADA DIRECTA (29 nov): quien llega de una red (?src=tt, ig, yt_perfil…) cae directo en una partida jugable:
+  // sin título, sin cuenta (invitado) y con una sola pista en pantalla. El menú sale al terminar esa partida.
+  // Una vez por visita (si recarga después, ve el título normal); una partida a medias se ofrece en el menú.
+  if (DIRECTO) {
+    if (!(save.partidas > 0)) { selected = 'machetero'; prep.obj = 'llorona'; save.mapa = 'pueblo'; }
+    else if (!owned(selected)) selected = 'machetero';
+    startRun();
+    Promise.race([new Promise(r => { const w = () => (game.scene.getScene('play') && game.scene.getScene('play').P ? r() : setTimeout(w, 60)); w(); }), new Promise(r => setTimeout(r, 6000))]).then(splashOff);
+  } else if (Q.has('go')) { if (HUNTERS[Q.get('go')]) { selected = Q.get('go'); if (!owned(selected) && (DEV || AUTO)) save.cazadores.push(selected); } startRun(); }
   else if (Q.has('menu')) { showTab(Q.get('menu') || 'jugar'); offerResume(); }
   else openTitle();
 }
