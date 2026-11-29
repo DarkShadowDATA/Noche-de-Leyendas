@@ -7,9 +7,9 @@ import { save, persist } from './save.js';
 import { dsTrack } from './dsev.js';
 
 export const COM_FLORES = 50;
-const FALLBACK = { discord: 'https://discord.gg/7pUXuTXvxk', telegram: 'https://t.me/darkshadowstudios', whatsapp: '' };
-// WhatsApp (29 nov): la Comunidad está en el número personal de Alejandro, así que queda APAGADA hasta que él
-// confirme. Solo sale si comunidad.json la marca con "activo": true; con "activo": false o sin marca, no se muestra.
+const FALLBACK = { discord: 'https://discord.gg/7pUXuTXvxk', telegram: 'https://t.me/darkshadowstudios', whatsapp: 'https://chat.whatsapp.com/H39GI1YietiFH2fsFYQvMc' };
+// WhatsApp (29 nov 13:02): Alejandro confirmó su número y se PRENDE. Sale como las demás redes; comunidad.json
+// puede apagar cualquiera con "activo": false (también "whatsapp_activo": false o { "url", "activo": false }).
 const WA_RESPALDO = 'https://chat.whatsapp.com/H39GI1YietiFH2fsFYQvMc';
 const REDES = [
   { id: 'discord', ico: '💬', name: 'Discord' },
@@ -35,17 +35,17 @@ export async function cargarComunidad() {
     // Cada red puede venir como texto ("https://…") o como objeto ({ "url": "https://…", "activo": false }).
     // "activo" también puede venir arriba: { "activo": { "whatsapp": false } } o { "whatsapp_activo": false }.
     const activo = (id, v) => {
-      if (v && typeof v === 'object' && 'activo' in v) return v.activo === true;
-      if (j.activo && typeof j.activo === 'object' && id in j.activo) return j.activo[id] === true;
-      if ((id + '_activo') in j) return j[id + '_activo'] === true;
-      return id !== 'whatsapp';            // WhatsApp necesita "activo": true; las demás salen si tienen link
+      if (v && typeof v === 'object' && 'activo' in v) return v.activo !== false;
+      if (j.activo && typeof j.activo === 'object' && id in j.activo) return j.activo[id] !== false;
+      if ((id + '_activo') in j) return j[id + '_activo'] !== false;
+      return true;                         // con link y sin "activo": false, sale
     };
     for (const R of REDES) {
       const v = j[R.id], u = typeof v === 'string' ? v : v && (v.url || v.link);
       const url = ok(u) ? u : (R.id === 'whatsapp' ? WA_RESPALDO : FALLBACK[R.id]);   // links de respaldo (29 nov)
       n[R.id] = activo(R.id, v) ? url : '';
     }
-    if (!n.discord && !n.telegram && !n.whatsapp) { n.discord = FALLBACK.discord; n.telegram = FALLBACK.telegram; }
+    if (!n.discord && !n.telegram && !n.whatsapp) Object.assign(n, FALLBACK);
     links = n;
   } catch (e) { /* sin archivo o sin red: Discord de siempre */ }
   return links;
