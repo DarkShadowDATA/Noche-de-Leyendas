@@ -7,7 +7,10 @@ import { save, persist } from './save.js';
 import { dsTrack } from './dsev.js';
 
 export const COM_FLORES = 50;
-const FALLBACK = { discord: 'https://discord.gg/7pUXuTXvxk', telegram: '', whatsapp: '' };
+const FALLBACK = { discord: 'https://discord.gg/7pUXuTXvxk', telegram: 'https://t.me/darkshadowstudios', whatsapp: '' };
+// WhatsApp (29 nov): la Comunidad está en el número personal de Alejandro, así que queda APAGADA hasta que él
+// confirme. Solo sale si comunidad.json la marca con "activo": true; con "activo": false o sin marca, no se muestra.
+const WA_RESPALDO = 'https://chat.whatsapp.com/H39GI1YietiFH2fsFYQvMc';
 const REDES = [
   { id: 'discord', ico: '💬', name: 'Discord' },
   { id: 'telegram', ico: '✈️', name: 'Telegram' },
@@ -29,8 +32,20 @@ export async function cargarComunidad() {
     const r = await fetch('https://darkshadow-studios.com/comunidad.json', { cache: 'no-cache' });
     if (!r.ok) return links;
     const j = await r.json(), n = {};
-    for (const R of REDES) n[R.id] = ok(j[R.id]) ? j[R.id] : '';
-    if (!n.discord && !n.telegram && !n.whatsapp) n.discord = FALLBACK.discord;
+    // Cada red puede venir como texto ("https://…") o como objeto ({ "url": "https://…", "activo": false }).
+    // "activo" también puede venir arriba: { "activo": { "whatsapp": false } } o { "whatsapp_activo": false }.
+    const activo = (id, v) => {
+      if (v && typeof v === 'object' && 'activo' in v) return v.activo === true;
+      if (j.activo && typeof j.activo === 'object' && id in j.activo) return j.activo[id] === true;
+      if ((id + '_activo') in j) return j[id + '_activo'] === true;
+      return id !== 'whatsapp';            // WhatsApp necesita "activo": true; las demás salen si tienen link
+    };
+    for (const R of REDES) {
+      const v = j[R.id], u = typeof v === 'string' ? v : v && (v.url || v.link);
+      const url = ok(u) ? u : (R.id === 'whatsapp' ? WA_RESPALDO : FALLBACK[R.id]);   // links de respaldo (29 nov)
+      n[R.id] = activo(R.id, v) ? url : '';
+    }
+    if (!n.discord && !n.telegram && !n.whatsapp) { n.discord = FALLBACK.discord; n.telegram = FALLBACK.telegram; }
     links = n;
   } catch (e) { /* sin archivo o sin red: Discord de siempre */ }
   return links;
