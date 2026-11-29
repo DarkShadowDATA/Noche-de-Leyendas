@@ -27,7 +27,12 @@ export const dsVia = Q.get('via') === 'estudio' || /^https:\/\/darkshadow-studio
 
 const LOCAL = /^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.)/.test(location.hostname) || !location.hostname;
 const YO = (() => { try { if (Q.has('yo')) localStorage.setItem('ds_yo', '1'); return localStorage.getItem('ds_yo') === '1'; } catch (e) { return Q.has('yo'); } })();
-const TEST = YO || ['test', 'capture', 'nostats', 'god', 'auto', 'dev', 't'].some(k => Q.has(k));
+// ?test=1 se recuerda (localStorage ds_test=1) y desde ahí todo evento sale como prueba; ?test=0 lo quita (29 nov).
+const TESTMEM = (() => { try {
+  if (Q.get('test') === '0') localStorage.removeItem('ds_test'); else if (Q.has('test')) localStorage.setItem('ds_test', '1');
+  return localStorage.getItem('ds_test') === '1';
+} catch (e) { return Q.has('test') && Q.get('test') !== '0'; } })();
+const TEST = YO || TESTMEM || ['capture', 'nostats', 'god', 'auto', 'dev', 't'].some(k => Q.has(k));
 // «Desde la página» cuenta una sola vez por llegada: no al recargar ni al volver atrás, y solo en la primera apertura y la primera partida.
 const NAV = (() => { try { return (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) { return ''; } })();
 const VIA = dsVia && NAV !== 'reload' && NAV !== 'back_forward' ? dsVia : undefined;
@@ -58,4 +63,10 @@ export function dsTrack(ev, game, url = EV_URL, path) {
     if (!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))))
       fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors', headers: { 'content-type': 'text/plain' } }).catch(() => {});
   } catch (e) { /* sin red: no pasa nada */ }
+}
+
+/** Manda el evento una sola vez por visita (misma sid): game_started al empezar de verdad la primera partida. */
+export function dsTrackVisita(ev, game) {
+  try { const k = 'ds_once_' + ev, s = sid(); if (sessionStorage.getItem(k) === s) return; sessionStorage.setItem(k, s); } catch (e) { if (dsTrackVisita[ev]) return; dsTrackVisita[ev] = 1; }
+  dsTrack(ev, game);
 }

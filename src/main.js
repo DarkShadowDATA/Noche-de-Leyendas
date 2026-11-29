@@ -1,7 +1,7 @@
 // Noche de Leyendas — prototipo jugable (Phaser 3)
 import Phaser from 'phaser';
 import '@fontsource/lilita-one/400.css';
-import { dsTrack } from './dsev.js';
+import { dsTrack, dsTrackVisita } from './dsev.js';
 import { cargarComunidad, comunidadPendiente, comTx, COM_FLORES } from './comunidad.js';
 import { abrirMasJuegos, masJuegosVisible, masJuegosTexto, marcarFinPartida } from './masjuegos.js';
 import '@fontsource/cinzel/700.css';
@@ -350,6 +350,9 @@ class Play extends Phaser.Scene {
     else if (this.modo === 'caceria') this.banner('👹 Cacería de jefes', 'Nivel 10 · vienen los 3 jefes, uno tras otro', 2400);
     else this.banner('¡Que empiece la noche!', 'Sobrevive y caza a La Llorona', 2200);
     window.__ndl = this;
+    // analítica: la partida ya arrancó de verdad (imágenes listas y cazador en el mapa), una vez por visita;
+    // vale igual para la entrada directa, una partida retomada, el Reto semanal o el Cazador.
+    dsTrackVisita('game_started', 'leyendas');
   }
 
   onResize() {
@@ -2658,7 +2661,6 @@ function startRun(resume, pozo) {
   POZO = pozo ? { attemptId: pozo.attemptId, cp: [], next: POZO_NDL.cpEvery, kind: pozo.kind || 'pozo', hunter: HUNTERS[pozo.hunter] ? pozo.hunter : 'machetero' } : null;
   pozoFlag.on = !!POZO;
   if (POZO) resume = null;
-  dsTrack('game_started', 'leyendas');   // analítica anónima del estudio: empezó una partida
   Sfx.init();
   if (!resume) clearRun();
   if (!owned(selected)) selected = 'machetero';
