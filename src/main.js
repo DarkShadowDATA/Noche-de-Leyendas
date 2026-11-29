@@ -2745,7 +2745,7 @@ async function boot() {
     if (!(save.partidas > 0)) { selected = 'machetero'; prep.obj = 'llorona'; save.mapa = 'pueblo'; }
     else if (!owned(selected)) selected = 'machetero';
     startRun();
-    Promise.race([new Promise(r => { const w = () => (game.scene.getScene('play') && game.scene.getScene('play').P ? r() : setTimeout(w, 60)); w(); }), new Promise(r => setTimeout(r, 6000))]).then(splashOff);
+    Promise.race([new Promise(r => { const w = () => (game.scene.getScene('play') && game.scene.getScene('play').P ? r() : setTimeout(w, 60)); w(); }), new Promise(r => setTimeout(r, 20000))]).then(splashOff); // con internet lento se queda la vela (no pantalla negra)
   } else if (Q.has('go')) { if (HUNTERS[Q.get('go')]) { selected = Q.get('go'); if (!owned(selected) && (DEV || AUTO)) save.cazadores.push(selected); } startRun(); }
   else if (Q.has('menu')) { showTab(Q.get('menu') || 'jugar'); offerResume(); }
   else openTitle();
