@@ -410,6 +410,12 @@ class Play extends Phaser.Scene {
   // ---------- Bucle ----------
   update(time, deltaMs) {
     if (this.over) return;
+    // analítica (1 dic): game_30s = lleva 30 s jugando de verdad (partida activa, sin pausa ni cartas, pestaña visible).
+    // Una vez por visita; separa a las personas de los robots que abren y se van.
+    if (!this.sent30 && document.visibilityState === 'visible') {
+      this.played = (this.played || 0) + Math.min(deltaMs, 100);
+      if (this.played >= 30000) { this.sent30 = true; dsTrackVisita('game_30s', 'leyendas'); }
+    }
     const dt = Math.min(deltaMs / 1000, 0.05);
     for (let i = 0; i < SPEED && !this.over; i++) this.step(dt);
   }
