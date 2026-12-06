@@ -246,6 +246,11 @@
   #splash .sp-candle::before { content:''; position:absolute; left:3px; right:3px; bottom:0; height:44px; border-radius:5px 5px 3px 3px; background:linear-gradient(90deg,#d9c9a8,#fff4dc 45%,#c9b48f); box-shadow:0 0 18px #ffb24a44; }
   #splash .sp-candle::after { content:''; position:absolute; left:50%; top:0; width:16px; height:24px; margin-left:-8px; border-radius:50% 50% 45% 45% / 65% 65% 35% 35%; background:radial-gradient(ellipse at 50% 75%, #fff6c8 0%, #ffd35a 35%, #ff8a1a 70%, transparent 72%); filter:drop-shadow(0 0 10px #ffb24a); animation:spFlick .16s infinite alternate; }
   #splash .sp-name { font:700 16px/1.3 Georgia, 'Times New Roman', serif; letter-spacing:.18em; color:#e9c46a; text-transform:uppercase; text-shadow:0 2px 8px #000; }
+  #splash .sp-load { display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:-6px; }
+  #splash .sp-txt { font:13px system-ui, sans-serif; color:#cdbde6; letter-spacing:.5px; }
+  #splash .sp-bar { width:150px; height:5px; border-radius:3px; background:#ffffff1a; overflow:hidden; }
+  #splash .sp-bar i { display:block; width:40%; height:100%; border-radius:3px; background:linear-gradient(90deg,#ffb24a,#ffd35a); animation:spbar 1.2s ease-in-out infinite; }
+  @keyframes spbar { 0% { transform:translateX(-100%); } 100% { transform:translateX(260%); } }
   #splash .sp-pct { font:12px system-ui, sans-serif; color:#e9c46a; min-height:16px; }
   #splash .sp-by { font:12px system-ui, sans-serif; color:#a996c8; letter-spacing:.08em; }
   @keyframes spFlick { to { transform:scaleY(1.12) scaleX(.9) translateY(-1px); } }
@@ -625,7 +630,8 @@
 </style>
 </head>
 <body>
-<div id="splash"><div class="sp-candle"></div><div class="sp-name">Noche de Leyendas</div><div class="sp-by">DarkShadow Studios</div><div class="sp-pct"></div></div>
+<div id="splash"><div class="sp-candle"></div><div class="sp-name">Noche de Leyendas</div><div class="sp-by">DarkShadow Studios</div><div class="sp-pct"></div><div class="sp-load"><div class="sp-txt">Cargando…</div><div class="sp-bar"><i></i></div></div></div>
+<script>(function(){var l=(navigator.language||'es').slice(0,2),t={en:'Loading…',pt:'Carregando…'}[l];if(t){var e=document.querySelector('#splash .sp-txt');if(e)e.textContent=t;}})();</script>
 <div id="game"></div>
 <div id="scene" class="hidden">
   <div class="bgimg" id="bgimg"></div><div class="shade"></div>
