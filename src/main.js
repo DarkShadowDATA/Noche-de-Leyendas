@@ -29,6 +29,9 @@ const IMG = {};
 for (const [p, u] of Object.entries(IMGS)) IMG[p.split('/').pop().replace('.webp', '')] = u;
 
 const Q = new URLSearchParams(location.search);
+// Versión de portales (CrazyGames…): sin cuenta, nube, Shadow, rankings, «Más juegos», comunidad, analítica ni app instalable.
+const CRAZY = __CRAZY__;
+if (CRAZY) { document.documentElement.classList.add('crazy'); document.addEventListener('contextmenu', (e) => e.preventDefault()); }
 const START_T = +Q.get('t') || 0;
 const SPEED = clampSpeed(+Q.get('speed') || 1);
 function clampSpeed(v) { return Math.max(1, Math.min(8, v)); }
@@ -2562,7 +2565,7 @@ function setupHub() {
   };
   $('profBtn').onclick = () => {
     profFill();
-    abrirTienda(); renderTienda(() => { profFill(); hubTop(); showTab(tab); });
+    if (!CRAZY) { abrirTienda(); renderTienda(() => { profFill(); hubTop(); showTab(tab); }); }
     open('profBox');
   };
   setInterval(() => { if (!$('hub').classList.contains('hidden')) hubTop(); }, 700);
@@ -2730,9 +2733,9 @@ async function boot() {
   setupMercado(IMG, (k) => { Sfx.init(); Sfx.play(k); }, () => { const m = aplicarCompras(); if (m) toast(m); if (tab === 'arsenal') buildArs(); hubTop(); });
   onNube(() => { const m = aplicarCompras(); if (m) toast(m); if (!$('hub').classList.contains('hidden')) showTab(tab); });
   // «Únete a la comunidad»: links del estudio (Discord, y Telegram/WhatsApp cuando existan)
-  cargarComunidad().then(() => { if (!$('menu').classList.contains('hidden')) buildMenu(); });
+  if (!CRAZY) cargarComunidad().then(() => { if (!$('menu').classList.contains('hidden')) buildMenu(); });
   document.addEventListener('ndl:comunidad', (e) => { if (e.detail.flores) { toast(comTx.got(e.detail.red === 'whatsapp' ? 'WhatsApp' : e.detail.red === 'telegram' ? 'Telegram' : 'Discord', e.detail.flores)); hubTop(); } buildMenu(); });
-  startNube().then(() => revisarReto((p) => { toast(`🏅 Reto semanal: quedaste #${p.rank} la semana pasada · +${p.flores} 🌼`); hubTop(); }));
+  if (!CRAZY) startNube().then(() => revisarReto((p) => { toast(`🏅 Reto semanal: quedaste #${p.rank} la semana pasada · +${p.flores} 🌼`); hubTop(); }));
   $('quitBtn').onclick = toMenu;
   $('resumeBtn').onclick = () => game.scene.getScene('play').hud.resume();
   $('pauseBtn').onclick = () => game.scene.getScene('play').hud.pause();
@@ -2762,7 +2765,7 @@ boot();
 (function offline() {
   const web = location.protocol === 'https:' || location.hostname === 'localhost';
   const inFrame = window.top !== window.self;
-  if (!web || inFrame || !('serviceWorker' in navigator)) return;
+  if (CRAZY || !web || inFrame || !('serviceWorker' in navigator)) return;
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
   const standalone = window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
   if (standalone) return;

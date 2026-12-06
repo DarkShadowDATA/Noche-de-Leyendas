@@ -56,6 +56,7 @@ const device = () => (/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
 
 /** Manda un evento. Nunca lanza error ni frena el juego. */
 export function dsTrack(ev, game, url = EV_URL, path) {
+  if (__CRAZY__) return; // versión de portales: sin analítica
   if (LOCAL) return;
   try {
     const via = VIA && !viaUsed[ev] ? (viaUsed[ev] = true, VIA) : undefined;

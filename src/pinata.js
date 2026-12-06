@@ -83,6 +83,7 @@ function build() {
   else shop = `<div class="pn-note">Boletos con Shadow (opcional) · tienes <b>${nube.shadow}${SH}</b></div>` + SH_QUE +
     (nube.packs || []).map(p => `<button class="btn alt small" data-b="${p.id}">🎟️ ${p.boletos} ${p.boletos === 1 ? 'boleto' : 'boletos'} · ${p.shadow}${SH}</button>`).join('') +
     `<button class="btn alt small" data-sh="1">${SH} Comprar Shadow</button>`;
+  if (__CRAZY__) shop = ''; // versión de portales: sin Shadow
   $('pnShop').innerHTML = shop + (msg ? `<div class="pn-msg">${msg}</div>` : '');
   $('pnShop').querySelectorAll('button[data-b]').forEach(bt => { bt.onclick = async () => {
     if (busy) return; busy = true; bt.disabled = true;

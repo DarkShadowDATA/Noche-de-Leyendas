@@ -246,6 +246,7 @@
   #splash .sp-candle::before { content:''; position:absolute; left:3px; right:3px; bottom:0; height:44px; border-radius:5px 5px 3px 3px; background:linear-gradient(90deg,#d9c9a8,#fff4dc 45%,#c9b48f); box-shadow:0 0 18px #ffb24a44; }
   #splash .sp-candle::after { content:''; position:absolute; left:50%; top:0; width:16px; height:24px; margin-left:-8px; border-radius:50% 50% 45% 45% / 65% 65% 35% 35%; background:radial-gradient(ellipse at 50% 75%, #fff6c8 0%, #ffd35a 35%, #ff8a1a 70%, transparent 72%); filter:drop-shadow(0 0 10px #ffb24a); animation:spFlick .16s infinite alternate; }
   #splash .sp-name { font:700 16px/1.3 Georgia, 'Times New Roman', serif; letter-spacing:.18em; color:#e9c46a; text-transform:uppercase; text-shadow:0 2px 8px #000; }
+  .crazy #pozoBtn, .crazy #cazBtn, .crazy #masBtn, .crazy #endMasBtn, .crazy #comCard, .crazy #inicioCard, .crazy #acct, .crazy #installBtn, .crazy #iosHint, .crazy #shopTitle, .crazy #shopBox, .crazy #pnShop, .crazy .ldot, .crazy .fl-bend, .crazy #aspBuy, .crazy #aspBuy + .ds { display:none !important; }
   #splash .sp-load { display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:-6px; }
   #splash .sp-txt { font:13px system-ui, sans-serif; color:#cdbde6; letter-spacing:.5px; }
   #splash .sp-bar { width:150px; height:5px; border-radius:3px; background:#ffffff1a; overflow:hidden; }
@@ -768,7 +769,7 @@
 <div id="profBox" class="modal hidden"><div class="frame"><div class="in mbody">
   <div class="htitle">Tu cazador</div>
   <div id="profStats"></div>
-  <div class="htitle" style="margin-top:12px">Tienda</div>
+  <div class="htitle" id="shopTitle" style="margin-top:12px">Tienda</div>
   <div id="shopBox"></div>
   <button class="obtn" data-close>Cerrar</button>
 </div></div></div>

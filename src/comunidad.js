@@ -51,7 +51,7 @@ export async function cargarComunidad() {
   return links;
 }
 /** Redes que tienen link, con si ya se cobró. */
-export const redes = () => REDES.filter(R => links[R.id]).map(R => ({ ...R, url: links[R.id], hecho: !!(save.comunidad || {})[R.id] }));
+export const redes = () => __CRAZY__ ? [] : REDES.filter(R => links[R.id]).map(R => ({ ...R, url: links[R.id], hecho: !!(save.comunidad || {})[R.id] }));
 export const comunidadPendiente = () => redes().some(r => !r.hecho);
 
 /** Toque en una red: abre el link (pestaña nueva) y da el premio solo la primera vez. Devuelve las flores dadas. */
